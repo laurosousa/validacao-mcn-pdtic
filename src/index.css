@@ -303,7 +303,7 @@ button { cursor: pointer; }
 button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #009640; outline-offset: 3px; }
 a { color: inherit; }
 .public-shell, .admin-shell, .success-page { min-height: 100dvh; background: var(--paper); }
-.topbar { max-width: 1280px; height: 86px; padding: 0 46px; margin: auto; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(13,16,70,.12); }
+.topbar { width: 100%; box-sizing: border-box; max-width: 1280px; height: 86px; padding: 0 46px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid rgba(13,16,70,.12); }
 .brand-mark { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; color: var(--ink); }
 .brand-symbol { width: 32px; height: 31px; border: 1px solid var(--forest); display: flex; align-items: center; justify-content: center; gap: 3px; transform: rotate(-3deg); }
 .brand-symbol span { display: block; width: 3px; border-radius: 2px; background: var(--ochre); }
