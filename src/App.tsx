@@ -123,6 +123,7 @@ function HomePage() {
   const config = configQuery.data;
   const consent = Boolean(draft.consentAccepted);
   const ready = Boolean(config?.surveyReady && config.submitUrl && config.estimatedMinutes !== null);
+  const closedOn = config?.closedOn ?? null;
   const groups = useMemo(() => dimensions.reduce((acc, dimension) => {
     acc[dimension] = requirements.filter((item) => item.dimension === dimension);
     return acc;
@@ -225,8 +226,8 @@ function HomePage() {
       <Topbar />
       <section className="hero-wrap">
         <div className="hero-main fade-up">
-          <h1 className="serif">Participe da avaliação documental <em>da <span className="nowrap">MCN-PDTIC.</span></em></h1>
-          <p className="hero-lede">Ajude a avaliar se os requisitos da <span className="nowrap">MCN-PDTIC</span> são claros, relevantes, abrangentes e aplicáveis à realidade de um PDTIC.</p>
+          <h1 className="serif">{closedOn ? 'Avaliação documental' : 'Participe da avaliação documental'} <em>da <span className="nowrap">MCN-PDTIC.</span></em></h1>
+          <p className="hero-lede">{closedOn ? 'Especialistas avaliaram se' : 'Ajude a avaliar se'} os requisitos da <span className="nowrap">MCN-PDTIC</span> são claros, relevantes, abrangentes e aplicáveis à realidade de um PDTIC.</p>
           <div className="hero-meta">
             <span><ClipboardCheck size={16} /> 80 requisitos</span><i />
             <span><ShieldCheck size={16} /> Sem identificação direta</span><i />
@@ -242,13 +243,13 @@ function HomePage() {
       <section className="readiness-band" data-testid="status-survey-readiness">
         <div className={`readiness-icon ${ready ? 'ready' : ''}`}>{ready ? <CheckCircle2 size={21} /> : <LockKeyhole size={20} />}</div>
         <div className="readiness-copy">
-          <span className="eyebrow-small">{ready ? 'PRONTO PARA PARTICIPAR' : 'INSTRUMENTO EM PREPARAÇÃO'}</span>
-          <h2>{ready ? 'A coleta está disponível.' : 'A coleta ainda não está aberta.'}</h2>
-          <p>{ready ? 'Confirme seu perfil e comece a avaliação. Você pode parar e continuar depois, neste aparelho.' : 'A participação será liberada quando a equipe de pesquisa conectar a planilha e informar a duração estimada.'}</p>
+          <span className="eyebrow-small">{configQuery.isLoading ? 'CONSULTANDO' : closedOn ? 'COLETA ENCERRADA' : ready ? 'PRONTO PARA PARTICIPAR' : 'INSTRUMENTO EM PREPARAÇÃO'}</span>
+          <h2>{configQuery.isLoading ? 'Consultando a situação da coleta…' : closedOn ? `A coleta foi encerrada em ${closedOn}.` : ready ? 'A coleta está disponível.' : 'A coleta ainda não está aberta.'}</h2>
+          <p>{configQuery.isLoading ? 'Aguarde um instante.' : closedOn ? 'Agradecemos a todos os especialistas que participaram. O formulário não recebe mais respostas.' : ready ? 'Confirme seu perfil e comece a avaliação. Você pode parar e continuar depois, neste aparelho.' : 'A participação será liberada quando a equipe de pesquisa conectar a planilha e informar a duração estimada.'}</p>
         </div>
-        <div className="readiness-details">
+        {!closedOn && <div className="readiness-details">
           <div><span>DURAÇÃO</span>{configQuery.isLoading ? <b>Consultando…</b> : config?.estimatedMinutes !== null && config?.estimatedMinutes !== undefined ? <b>{config.estimatedMinutes} min</b> : <b className="unset">Não informada</b>}<small className="readiness-note" data-testid="text-save-note">Salve seu progresso e reinicie de onde parou.</small></div>
-        </div>
+        </div>}
       </section>
       {ready && returning && <section className="welcome-back" data-testid="banner-welcome-back">
         <div className="welcome-icon"><RotateCcw size={20} /></div>
@@ -261,8 +262,8 @@ function HomePage() {
         <div className="intro-block">
           <span className="section-number">PROPÓSITO</span>
           <h2 className="serif">Um instrumento<br />para quem conhece<br />o trabalho de perto.</h2>
-          <p>Você avaliará os 80 requisitos da <span className="nowrap">MCN-PDTIC</span> como critérios: se a redação é clara e se cada requisito é pertinente para avaliar um PDTIC institucional.</p>
-          <p className="intro-note"><Info size={15} /> Você não está avaliando o PDTIC da sua instituição nem o da UFRR.</p>
+          <p>{closedOn ? 'Os especialistas avaliaram' : 'Você avaliará'} os 80 requisitos da <span className="nowrap">MCN-PDTIC</span> como critérios: se a redação é clara e se cada requisito é pertinente para avaliar um PDTIC institucional.</p>
+          <p className="intro-note"><Info size={15} /> {closedOn ? 'A avaliação não tratou do PDTIC de nenhuma instituição, nem do da UFRR.' : 'Você não está avaliando o PDTIC da sua instituição nem o da UFRR.'}</p>
         </div>
         <div className="four-dimensions">
           <span className="section-number">DIMENSÕES PARA AVALIAR</span>
@@ -282,11 +283,12 @@ function HomePage() {
 
       <section className="participate" id="participar">
         <div className="participate-heading">
-          <span className="section-number">SUA CONTRIBUIÇÃO</span>
-          <h2 className="serif">Pronto para avaliar?</h2>
+          <span className="section-number">{closedOn ? 'PARTICIPAÇÃO' : 'SUA CONTRIBUIÇÃO'}</span>
+          <h2 className="serif">{closedOn ? 'Obrigado pela contribuição.' : 'Pronto para avaliar?'}</h2>
         </div>
         {configQuery.isLoading ? <LoadingState label="Preparando o instrumento e seus requisitos" /> :
           !validRequirements ? <Notice tone="warning">O instrumento retornou {requirements.length} requisitos. Para proteger a integridade da pesquisa, a avaliação só poderá começar quando os 80 requisitos estiverem disponíveis.</Notice> :
+          closedOn ? <div className="closed-card" data-testid="card-collection-closed"><div className="closed-seal"><LockKeyhole size={20} /></div><div><b>A coleta de respostas foi encerrada</b><p>Agradecemos o tempo e a dedicação de cada especialista. Os resultados serão apresentados de forma agregada na dissertação. Dúvidas: {config?.contactEmail}</p></div><span className="closed-state">ENCERRADA EM {closedOn}</span></div> :
           !ready ? <div className="closed-card"><div className="closed-seal"><LockKeyhole size={20} /></div><div><b>Participação temporariamente indisponível</b><p>Esta página permanecerá aberta para consulta. Nenhuma resposta pode ser enviada antes da liberação formal da coleta.</p></div><span className="closed-state">AGUARDANDO CONFIGURAÇÃO</span></div> :
           draft.step === 'profile' ? <ProfileSetup draft={draft} onChange={updateDraft} consent={consent} setConsent={(value) => updateDraft({ consentAccepted: value })} config={config} onStart={() => { setReturning(false); updateDraft({ step: 'survey', activeDimension: dimensions[0] }); }} />
             : <SurveyWorkspace draft={draft} activeDimension={activeDimension} activeItems={activeItems} groups={groups} answeredCount={answeredCount} total={requirements.length} onChange={updateDraft} onRating={updateRating} onDimension={updateDimension} onNavigate={goToDimension} onSubmit={submit} submitPending={submitState === 'pending'} submitError={submitState === 'error'} saved={savedNotice} onSave={saveForLater} />}

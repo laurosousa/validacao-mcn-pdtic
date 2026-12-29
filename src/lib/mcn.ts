@@ -29,6 +29,8 @@ export interface SubmissionInput {
 }
 export interface McnConfig {
   surveyReady: boolean;
+  /** Closing date (dd/mm/yyyy) once the collection has ended; null while it has not. */
+  closedOn: string | null;
   tcleUrl: string | null;
   estimatedMinutes: number | null;
   submitUrl: string | null;
@@ -48,7 +50,7 @@ function httpsUrl(value: unknown): string | null {
   }
 }
 
-/** Reads public/config.json, which the research team edits to open the collection. */
+/** Reads public/config.json, which the research team edits to open or close the collection. */
 export async function loadConfig(): Promise<McnConfig> {
   const response = await fetch(`${import.meta.env.BASE_URL}config.json`, { cache: 'no-store' });
   if (!response.ok) throw new Error(`config.json: ${response.status}`);
@@ -58,7 +60,8 @@ export async function loadConfig(): Promise<McnConfig> {
   const minutes = Number(raw.estimatedMinutes);
   const estimatedMinutes = Number.isSafeInteger(minutes) && minutes > 0 ? minutes : null;
   const contactEmail = typeof raw.contactEmail === 'string' && raw.contactEmail.trim() ? raw.contactEmail.trim() : 'lauro.sousa@ufrr.br';
-  return { tcleUrl, submitUrl, estimatedMinutes, contactEmail, surveyReady: Boolean(submitUrl && estimatedMinutes) };
+  const closedOn = typeof raw.closedOn === 'string' && raw.closedOn.trim() ? raw.closedOn.trim() : null;
+  return { tcleUrl, submitUrl, estimatedMinutes, contactEmail, closedOn, surveyReady: Boolean(!closedOn && submitUrl && estimatedMinutes) };
 }
 
 export function useConfig() {

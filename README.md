@@ -18,6 +18,14 @@ Enquanto `submitUrl` ou `estimatedMinutes` estiver vazio, o site mostra "A colet
 
 O Termo de Participação fica em [`src/pages/termo.tsx`](src/pages/termo.tsx) e é publicado em `/termo`. Ao mudar o texto, suba a versão em [`src/lib/termo.ts`](src/lib/termo.ts); a planilha grava a versão aceita por cada participante.
 
+## Como encerrar ou reabrir a coleta
+
+A coleta foi encerrada em 28/12/2026. Em [`public/config.json`](public/config.json), o campo `closedOn` guarda a data de encerramento.
+Com ele preenchido, o site mostra "A coleta foi encerrada" e não aceita respostas.
+Para reabrir, apague a data de `closedOn` e preencha `submitUrl` de novo.
+
+O site é só a porta de entrada: para a planilha também parar de receber, arquive a implantação no Apps Script (Implantar > Gerenciar implantações > Arquivar).
+
 ## Salvar e continuar depois
 
 As respostas são salvas automaticamente no navegador do participante. Ao voltar ao site no mesmo aparelho, ele vê "Bem-vindo de volta" e o botão **Continuar de onde parei**, que leva ao primeiro requisito sem resposta. Nada fica guardado na planilha antes do envio final.
